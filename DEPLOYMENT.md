@@ -21,7 +21,7 @@ git push origin main
 
 ## Step 2: Deploy Backend (`backend/`) on Render
 
-1. Go to https://render.com and sign in with GitHub.
+1.
 2. Click **New + → Blueprint** (reads [render.yaml](render.yaml) automatically) — OR **New + → Web Service** pointing to your `RampRadar` repo with:
    - **Root Directory:** `backend`
    - **Build Command:** `npm install`
