@@ -59,11 +59,14 @@ Never expose API keys, passwords, tokens, or secrets in frontend code, client-si
 - Ensure `.env` is listed in `.gitignore` before committing any code.
 - Only commit `.env.example` with empty/placeholder values.
 
-### Rule 9: Gemma 4 compliance
-All actual multimodal AI functionality for this competition **must** use the official Google Gemma 4 API.
-- Send **both** image data and user text description together to Gemma 4.
-- Verify the exact Gemma 4 model ID (e.g., `gemma-4-31b-it` or `gemma-4-26b-a4b-it`) against the official Google API / AI Studio documentation at implementation time.
-- Do **not** swap to Gemini Flash, Gemini Pro, Gemini Live, or third-party wrappers for competition functionality.
+### Rule 9: Gemma 4 compliance (STRICT — GEMMA 4 ONLY)
+The **ONLY** permitted AI model family across the entire RampRadar repository (frontend, backend, image analysis, text analysis, classification, issue detection, recommendations, and all future AI features) is **Google DeepMind Gemma 4**.
+- **Strictly Prohibited:** Gemini models (Flash, Pro, Live, etc.), OpenAI GPT models, Claude, Llama, Mistral, DeepSeek, Cohere, or any other third-party AI model/provider/endpoint.
+- **No Fallbacks / No Switching:** Never configure automatic model switching or any alternative AI model fallback. If Gemma 4 is unavailable, return a clear service-unavailable response (and allow manual reporting).
+- **Centralised Service Only:** All AI communication must pass through **one** centralised backend service (`gemmaService`). Do not create independent AI integrations in other modules or call any model directly from browser code.
+- **Verified Model IDs Only:** Verify the exact officially supported Gemma 4 model ID (e.g., `gemma-4-31b-it` or `gemma-4-26b-a4b-it`) and API compatibility from official Google documentation before implementing; never invent model names or endpoints.
+- **Multimodal Mandate:** Send **both** image data and user text description together to Gemma 4.
+- **Pre-Implementation Verification:** Before adding any AI feature, inspect existing AI dependencies, search for prohibited model names/endpoints/keys, report any conflicts, and obtain approval before removing/replacing existing implementations.
 
 ### Rule 10: Testing
 Test every change before marking it complete.

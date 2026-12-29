@@ -15,13 +15,15 @@ While inspecting the existing repository (`README.md` and `agent.md`), we preser
 - **Human-in-the-loop verification:** AI observations are **drafts**, never verified accessibility facts.
 - **Incremental, beginner-friendly development:** No coding begins until architecture and design are approved.
 
-**Scope evolution captured here (to reconcile with `README.md` after approval):**
-1. **Four distinct user roles** (Platform Admin, College Management, Student / Reporter, Maintenance Staff), expanding on `README.md`'s initial 3-group summary.
-2. **Multi-college SaaS structure** so RampRadar can cleanly represent multiple colleges while remaining demo-friendly with one primary campus zone for the hackathon.
-3. **MongoDB** documented as the proposed database (replacing the open SQLite/PostgreSQL option in `README.md` — still flagged in the Architecture Decision Log for final approval).
-4. **Expanded report lifecycle** adding `assigned` and `awaiting_verification` so Maintenance Staff can submit completion proof before College Management confirms a barrier is resolved.
-
-> Per `agent.md` Rule 6 & Rule 12, `README.md` has **not** been modified yet; we will update it once you approve this architecture.
+**Approved Stage 1/2 Additions (2026-12-29):**
+1. **Pilot Institution:** Parul University, Vadodara, Gujarat, India (multi-college SaaS architecture preserved). Unverified coordinates must never be presented as verified facts.
+2. **Four distinct user roles** (`platform_admin`, `college_management`, `student`, `maintenance_staff`).
+3. **MongoDB** documented as the proposed database (9 core collections + proposed `notifications` collection).
+4. **Expanded report lifecycle** adding `assigned` and `awaiting_verification` before final `resolved` approval.
+5. **Automatic GPS + optional EXIF metadata** capture fields in `reports`, with explicit user confirmation when values differ.
+6. **Public website additions:** About, How It Works, Features, and Forgot Password (`POST /api/v1/auth/forgot-password`).
+7. **Indoor positioning support:** Optional QR-code checkpoints and manual building/floor selection on `campus_nodes` (never claiming GPS works reliably indoors).
+8. **Frontend Stack Approved:** React + Vite (JavaScript `.jsx`), `react-router-dom`, `lucide-react`, `leaflet` + `react-leaflet` (OpenStreetMap), `recharts`, and `exifr`.
 
 ---
 
@@ -294,6 +296,7 @@ erDiagram
   - `node_type` (Enum: `entrance`, `elevator`, `ramp_landing`, `intersection`, `restroom`, `facility`, `gate`)
   - `floor` (Number, default `0`)
   - `coordinates` (`{ lat: Number, lng: Number }`)
+  - `qr_checkpoint_code` (String, optional — enables indoor check-in where GPS is unreliable)
   - `is_verified` (Boolean, default `false`)
   - `last_verified_by` (ObjectId → `users`)
   - `last_verified_at` (Date)
@@ -327,6 +330,11 @@ erDiagram
   - `node_id` (ObjectId → `campus_nodes`, nullable)
   - `edge_id` (ObjectId → `campus_edges`, nullable — linked when blocking a pathway)
   - `location_text` (String, required)
+  - `location_capture`:
+    - `gps`: `{ lat: Number, lng: Number, accuracy_meters: Number, captured_at: Date }` (nullable if unavailable)
+    - `exif_gps`: `{ lat: Number, lng: Number, source: "photo_exif" }` (optional secondary metadata, never assumed present)
+    - `confirmed_location`: `{ lat: Number, lng: Number, source: "gps" | "exif" | "manual" }` (explicitly confirmed by student)
+    - `manual_override`: Boolean
   - `user_description` (String, required)
   - `image` (`{ storage_key: String, url: String, mime_type: String, size_bytes: Number, uploaded_at: Date }`)
   - **Nested `ai_draft` object (clearly unverified):**
@@ -403,6 +411,18 @@ erDiagram
   - `updated_by` (ObjectId → `users`)
   - `updated_at` (Date)
 
+#### 10. `notifications` (Planned Addition)
+- **Responsibility:** In-app notifications for report status updates, verification results, and maintenance task assignments.
+- **Important fields:**
+  - `_id` (ObjectId)
+  - `user_id` (ObjectId → `users`, indexed)
+  - `college_id` (ObjectId → `colleges`, nullable)
+  - `type` (Enum: `report_verified`, `report_rejected`, `task_assigned`, `task_awaiting_verification`, `report_resolved`, `system_notice`)
+  - `title`, `message` (Strings)
+  - `related_entity` (`{ entity_type: String, entity_id: ObjectId }`)
+  - `is_read` (Boolean, default `false`)
+  - `created_at` (Date, indexed)
+
 ---
 
 ## 6. API Architecture (Proposed REST Endpoints)
@@ -417,7 +437,10 @@ erDiagram
 | `POST` | `/api/v1/auth/register` | Public | Registers a new `student` account linked to an active college. |
 | `POST` | `/api/v1/auth/login` | Public | Verifies credentials and issues auth session/JWT. |
 | `POST` | `/api/v1/auth/logout` | Any authenticated | Ends active session / clears cookie. |
+| `POST` | `/api/v1/auth/forgot-password` | Public | Initiates password reset email/token flow (backend pending). |
 | `GET` | `/api/v1/auth/me` | Any authenticated | Returns current logged-in user profile and role. |
+| `GET` | `/api/v1/notifications` | Any authenticated | Lists in-app notifications for the current user (backend pending). |
+| `PATCH` | `/api/v1/notifications/:id/read` | Any authenticated | Marks a notification as read (backend pending). |
 
 ### Platform Admin Endpoints
 | Method | Endpoint | Access | Responsibility |
@@ -479,10 +502,12 @@ erDiagram
 
 ## 7. AI Integration — Official Google DeepMind Gemma 4
 
-### Strict Compliance Rules
-- **Model:** Google DeepMind **Gemma 4** only (`gemma-4-31b-it` or `gemma-4-26b-a4b-it` — exact availability and rate limits to be verified in Janvi's Google AI Studio account during Phase 6).
-- **API:** Official Google API / Google GenAI SDK **only**.
-- **Prohibited Substitutions:** Never substitute Gemini Flash, Gemini Pro, Gemini Live, or any non-Gemma endpoint.
+### Strict Compliance Rules (GEMMA 4 ONLY — Zero Alternatives)
+- **Exclusive Model Family:** Google DeepMind **Gemma 4** ONLY (`gemma-4-31b-it` or `gemma-4-26b-a4b-it` — exact model ID and API compatibility to be verified against official Google AI Studio documentation during AI implementation).
+- **API:** Official Google API / Google GenAI SDK **only** — hosting verified Gemma 4 models. Never invent model names or endpoints.
+- **Strictly Prohibited Models & Providers:** Gemini models (Flash, Pro, Live, etc.), OpenAI GPT, Claude, Llama, Mistral, DeepSeek, Cohere, and any other third-party AI model, provider, or endpoint across frontend, backend, and future features.
+- **No Fallbacks or Automatic Model Switching:** If Gemma 4 is unavailable, return a clear service-unavailable response (`503 AI_UNAVAILABLE`) and offer manual reporting. Never switch to another model.
+- **Centralised AI Architecture:** All AI-powered features (image analysis, text analysis, classification, severity suggestions, explanations, recommendations) must pass through **one** centralised backend service: `backend/src/modules/ai/gemmaService`. Do not create separate AI clients in other modules.
 - **Key Protection:** API key stored exclusively in `backend/.env` as `GEMMA_API_KEY` (never in frontend code, never committed to Git).
 - **Multimodal Requirement:** Every analysis call must send **both** the uploaded campus image **and** the user's text description together.
 

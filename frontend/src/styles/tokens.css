@@ -1,0 +1,90 @@
+/* ==========================================================================
+   RampRadar Design Tokens — Source of truth: design.md
+   Accessibility Target: WCAG 2.2 Level AA
+   ========================================================================== */
+
+:root {
+  /* Primary Brand Colours (Mandatory Palette) */
+  --color-surface-lavender: #f4f0ff;
+  --color-surface-white: #ffffff;
+  --color-primary-blue: #2864c7;
+  --color-primary-blue-hover: #1f4e9e;
+  --color-deep-purple: #5b43b5;
+  --color-deep-purple-hover: #483494;
+  --color-bg-app: #f8f9ff;
+
+  /* Neutral Colours (Contrast verified vs #FFFFFF) */
+  --color-text-primary: #1e293b; /* 14.63:1 */
+  --color-text-secondary: #475569; /* 7.58:1 */
+  --color-text-muted: #64748b; /* 4.76:1 */
+  --color-border-subtle: #cbd5e1; /* Decorative dividers only */
+  --color-border-strong: #64748b; /* Interactive borders (4.76:1 AA) */
+  --color-surface-subtle: #f1f5f9;
+
+  /* Semantic Status Colours (All >= 6.3:1 contrast) */
+  --color-success-bg: #dcfce7;
+  --color-success-text: #166534;
+  --color-success-border: #86efac;
+
+  --color-warning-bg: #fef3c7;
+  --color-warning-text: #92400e;
+  --color-warning-border: #fcd34d;
+
+  --color-danger-bg: #fee2e2;
+  --color-danger-text: #991b1b;
+  --color-danger-border: #fca5a5;
+
+  --color-info-bg: #dbeafe;
+  --color-info-text: #1e40af;
+  --color-info-border: #93c5fd;
+
+  /* AI Draft (Unverified Gemma 4 Output) */
+  --color-ai-bg: #f4f0ff;
+  --color-ai-text: #5b43b5;
+  --color-ai-border: #5b43b5;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-label: 0.875rem; /* 14px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lg: 1rem; /* 16px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.75rem; /* 28px */
+  --text-hero: clamp(2rem, 4vw, 3rem);
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  /* Spacing Scale (4px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Restrained Border Radii */
+  --radius-badge: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-modal: 10px;
+
+  /* Flat-First Elevation */
+  --shadow-popover: 0 8px 24px rgba(30, 41, 59, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(40, 100, 199, 0.25);
+
+  /* Layout Dimensions */
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --container-max: 1200px;
+  --touch-target: 44px;
+}

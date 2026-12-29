@@ -1,0 +1,36 @@
+# Render Blueprint for RampRadar Backend API
+# Deploy `backend/` as a Node.js Web Service while `frontend/` deploys on Cloudflare Workers Static Assets.
+# ZERO secrets are stored here — Render prompts you to enter MONGODB_URI and GEMMA_API_KEY securely.
+
+services:
+  - type: web
+    name: rampradar-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: COOKIE_SAME_SITE
+        value: none
+      - key: CLIENT_ORIGIN
+        sync: false # Set to your Cloudflare URL, e.g. https://rampradar.<subdomain>.workers.dev
+      - key: PUBLIC_API_BASE_URL
+        sync: false # Set to your Render URL, e.g. https://rampradar-backend.onrender.com
+      - key: MONGODB_URI
+        sync: false # Paste your MongoDB Atlas connection string
+      - key: GEMMA_API_KEY
+        sync: false # Official Google Gemma 4 ONLY key
+      - key: GEMMA_MODEL_ID
+        value: gemma-4-31b-it
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: COOKIE_ENCRYPTION_KEY
+        sync: false # Paste a 64-hex-char random key (node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")

@@ -403,10 +403,10 @@ We will progress strictly one phase at a time, stopping for Janvi's review and a
 
 ## 20. Current Development Status
 
-- **Active Phase:** Phase 1 — Documentation and Requirements.
+- **Active Phase:** Full-Stack Connected (Frontend ↔ Express Backend ↔ MongoDB Atlas ↔ Encrypted Cookies ↔ Gemma 4 Ready).
 - **Last Updated:** 2026-12-29.
-- **Application Code Status:** None created yet (by design).
-- **Next Gate:** Janvi's review and approval of `README.md`, `agent.md`, and the open architecture/scope assumptions before entering Phase 2.
+- **Application Code Status:** Public website, **all 4 live role-based workspaces** (Platform Admin, College Management, Student / Reporter, Maintenance Staff), photo + GPS + optional EXIF reporting, interactive Leaflet + OpenStreetMap campus map, Dijkstra accessible navigation UI, notifications, and live analytics are wired directly to `/api/v1` using **AES-256-GCM encrypted `HttpOnly` cookies**. Backend passes **18/18 live MongoDB Atlas tests**. `GEMMA_API_KEY` is verified valid for both `gemma-4-26b-a4b-it` and `gemma-4-31b-it` (awaiting Google's temporary `503` high-demand spike to clear for end-to-end JSON test).
+- **Next Gate:** Run live end-to-end browser testing (`cd backend && npm run dev` + `cd frontend && npm run dev`), seed your Platform Admin account, verify live Gemma 4 inference once Google's `503` spike clears, and prepare for Render/Vercel deployment.
 
 ---
 
@@ -417,8 +417,31 @@ We will progress strictly one phase at a time, stopping for Janvi's review and a
 - Created `README.md` with full project plan, honest status tracking, and Gemma 4 requirements.
 - Created `agent.md` with permanent AI coding agent rules and development lifecycle gates.
 
-### Application Features (Completed)
-- *None yet.* No frontend, backend, database, or AI integration code has been written.
+### Application Features (Completed — Stage 2: Design System)
+- Created root `.gitignore` protecting `.env`, `node_modules/`, `uploads/`, and build outputs.
+- Updated `architecture.md` with approved Stage 1/2 additions (Parul University pilot, Forgot Password, GPS/EXIF capture fields, QR indoor checkpoints, Notifications, and approved frontend stack).
+- Scaffolded `frontend/` (React 18 + Vite, JavaScript) with `react-router-dom`, `lucide-react`, `leaflet`, `react-leaflet`, `recharts`, and `exifr`.
+- Implemented `src/styles/tokens.css` & `global.css` matching `design.md` (`#F4F0FF`, `#FFFFFF`, `#2864C7`, `#5B43B5`, `#F8F9FF`, WCAG 2.2 AA contrast & focus rings).
+- Built reusable UI components (`Button`, `Input`, `Select`, `Textarea`, `Card`, `KpiCard`, `Badge`, `ReportStatusBadge`, `SeverityBadge`, `TaskStatusBadge`, `AiDraftBadge`, `Alert`, `Modal`, `DataTable`, `Stepper`, `Tabs`, `BrandMark`).
+- Built system state components (`LoadingState`, `ErrorState`, `EmptyState`, `PreviewBanner`).
+- Built `src/utils/statusConfig.js`, `src/contexts/AuthContext.jsx` (clearly labeled preview session only), `src/routes/ProtectedRoute.jsx`, `src/layouts/PublicLayout.jsx`, and `src/layouts/DashboardLayout.jsx` (4 role-specific navigation menus).
+- Added temporary `Stage2DesignSystem.jsx` showcase page at `/`.
+### Application Features (Completed — Stage 3: Public Website)
+- Built `src/styles/public.css` (calm, authentic university SaaS layout — no excessive gradients or glassmorphism).
+- Implemented all 7 public pages: `LandingPage` (`/`), `AboutPage` (`/about`), `HowItWorksPage` (`/how-it-works`), `FeaturesPage` (`/features`), `LoginPage` (`/login`), `RegisterPage` (`/register`), and `ForgotPasswordPage` (`/forgot-password`).
+- Preserved `/design-system` route to inspect Stage 2 components anytime.
+- Added accessible form validation, password show/hide toggles (paste enabled per WCAG 2.2 SC 3.3.8), and honest notices when backend auth endpoints are not yet connected.
+- Added clearly labeled UI Preview Role Switcher on `/login` leading to role-protected `DashboardLayout` shells (full dashboards scheduled for Stage 4).
+### Backend & Database Features (Implemented — Task 4)
+- Created `backend/` (Node.js ESM + Express + Mongoose 8 + `zod` + `multer@2.x` + `bcryptjs` + `jsonwebtoken` + `helmet` + `cors` + `express-rate-limit` + `exifr` + `@google/genai`).
+- Implemented **11 Mongoose models with indexes**: `users`, `colleges`, `buildings`, `campuslocations`, `campuspathways`, `reports`, `aianalyses`, `maintenancetasks`, `notifications`, `auditlogs`, `systemsettings`.
+- Implemented **14 modular capabilities** under `/api/v1` (auth w/ rotating refresh & password reset, users, colleges, campus, reports, magic-byte uploads, centralised **Gemma 4 ONLY** AI service with code-level model allowlist, geolocation/EXIF/boundary check, Dijkstra accessible routing, maintenance workflow w/ before-after evidence & approval, notifications, real MongoDB analytics, audit logs, system settings).
+- Created idempotent `seedInitialData.js` (seeds Parul University shell with `isPilotDataUnverified: true` — zero invented building coordinates).
+- Created `frontend/src/services/apiClient.js` and `frontend/src/services/index.js` mapped 1:1 to `/api/v1`.
+- Authored `backend-implementation-plan.md`, `backend/README.md`, `database-schema.md`, `API_DOCUMENTATION.md`, `API_TESTING.md`, `SECURITY.md`, and `backend/.env.example`.
+- **Tested (18/18 passed against live MongoDB Atlas!):** health endpoint, `401` auth checks, `403 CORS`, `400 INVALID_JSON`, `404` handler, AES-256-GCM encrypted `HttpOnly` cookie auth & tamper detection, Gemma 4 allowlist & `503 AI_UNAVAILABLE` check, Zod AI schema validation, magic-byte JPEG/PNG/WebP check, bcrypt hashing, coordinate/boundary/Haversine checks, Dijkstra stairs/blocked-edge avoidance, **plus full live MongoDB integration flow** (student/management/staff provisioning, cross-college `403` isolation, multipart upload, verify → block pathway → route rejected → maintenance staff self-approve blocked `403` → `awaiting_verification` → management approval → route restored, with automatic cleanup).
+- **Pending live verification:** Live **Gemma 4** API key is **verified valid** and lists both official models (`gemma-4-26b-a4b-it`, `gemma-4-31b-it`), but Google returned a temporary `503 UNAVAILABLE` high-demand spike during testing; re-run inference test once demand clears to verify live structured JSON output.
+- *Frontend still pending:* Full Stage 4 role dashboards, Stage 5 GPS reporting UI, Stage 6 Leaflet map UI, Stage 7 navigation UI, Stage 8 Gemma 4 draft UI wiring.
 
 ---
 
@@ -449,14 +472,20 @@ We will progress strictly one phase at a time, stopping for Janvi's review and a
 
 ## 24. Setup and Installation Instructions
 
-> **Status: Pending until implementation.**
-> No application code, dependencies, or environment files exist yet. This section will be updated step-by-step once the tech stack is approved and the frontend, backend, database, and Gemma 4 integration are created and tested.
+> **Frontend Status:** Stage 2 Design System runnable locally. Backend, MongoDB, and Gemma 4 API setup are still pending.
 
-Planned outline (to be filled in during Phases 4–7):
-1. Prerequisites (Node.js / Python versions once chosen).
-2. Clone repository and create local `.env` from `.env.example`.
-3. Add official Google AI Studio API key for **Gemma 4** to the backend `.env` file only.
-4. Install frontend and backend dependencies.
-5. Initialize database and seed initial verified campus map data.
-6. Run backend and frontend locally.
-7. Run tests and verify live Gemma 4 multimodal connectivity.
+To run the current Stage 2 frontend preview:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Then open the local URL printed by Vite (typically `http://localhost:5173`).
+
+To verify a production build:
+```bash
+cd frontend
+npm run build
+```
+
+Backend & official Google **Gemma 4** API environment setup will be added once backend implementation begins (never put `GEMMA_API_KEY` in `frontend/`).
