@@ -15,6 +15,7 @@ export async function connectDatabase(mongoUri) {
   // Do NOT enable global `sanitizeFilter: true`, because Mongoose wraps server-authored `$in`/`$or`/`$nin`/`$lt` operators.
 
   await mongoose.connect(mongoUri, {
+    dbName: process.env.MONGODB_DB_NAME || 'rampradar',
     autoIndex: true,
     serverSelectionTimeoutMS: 10000,
   });
